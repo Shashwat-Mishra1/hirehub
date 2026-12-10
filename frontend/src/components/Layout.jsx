@@ -16,9 +16,16 @@ export default function Layout() {
         <div className="container nav-inner">
           <Link to="/jobs" className="brand">HireHub</Link>
           <nav className="nav-links">
-            <NavLink to="/jobs">Jobs</NavLink>
-            {user && <NavLink to="/dashboard">Dashboard</NavLink>}
-          </nav>
+  <NavLink to="/jobs">Jobs</NavLink>
+  {user && <NavLink to="/dashboard">Dashboard</NavLink>}
+  {user && user.role === 'candidate' && <NavLink to="/my-applications">My applications</NavLink>}
+  {user && (user.role === 'recruiter' || user.role === 'admin') && (
+    <>
+      <NavLink to="/recruiter/jobs">My jobs</NavLink>
+      <NavLink to="/recruiter/jobs/new">Post a job</NavLink>
+    </>
+  )}
+</nav>
           <div className="nav-user">
             {user ? (
               <>

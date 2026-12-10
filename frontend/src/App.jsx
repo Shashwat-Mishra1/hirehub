@@ -6,7 +6,13 @@ import JobDetail from './pages/JobDetail';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
+import MyApplications from './pages/MyApplications';
+import MyJobs from './pages/MyJobs';
+import JobForm from './pages/JobForm';
+import JobApplicants from './pages/JobApplicants';
 import NotFound from './pages/NotFound';
+
+const staff = ['recruiter', 'admin'];
 
 export default function App() {
   return (
@@ -17,7 +23,15 @@ export default function App() {
         <Route path="/jobs/:id" element={<JobDetail />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+
         <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+        <Route path="/my-applications" element={<ProtectedRoute roles={['candidate']}><MyApplications /></ProtectedRoute>} />
+
+        <Route path="/recruiter/jobs" element={<ProtectedRoute roles={staff}><MyJobs /></ProtectedRoute>} />
+        <Route path="/recruiter/jobs/new" element={<ProtectedRoute roles={staff}><JobForm /></ProtectedRoute>} />
+        <Route path="/recruiter/jobs/:id/edit" element={<ProtectedRoute roles={staff}><JobForm /></ProtectedRoute>} />
+        <Route path="/recruiter/jobs/:id/applicants" element={<ProtectedRoute roles={staff}><JobApplicants /></ProtectedRoute>} />
+
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
