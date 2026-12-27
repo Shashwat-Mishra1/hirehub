@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { sendError } = require('../middlewares/error');
 
 const signToken = (user) =>
   jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, {
@@ -36,6 +37,9 @@ exports.login = async (req, res) => {
     // same message for both cases: do not reveal which emails exist
     if (!user || !(await user.comparePassword(password))) {
       return res.status(401).json({ success: false, message: 'Invalid email or password' });
+          if (user.isActive === false) {
+      return res.status(403).json({ success: false, message: 'Account is deactivated. Contact the admin.' });
+    }
     }
 
     res.json({
@@ -54,4 +58,17 @@ exports.login = async (req, res) => {
 // GET /api/v1/auth/me  (protected)
 exports.me = (req, res) => {
   res.json({ success: true, data: req.user });
+};
+
+// PUT /api/v1/auth/change-password
+exports.changePassword = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).select('+password');
+    if (!(await user.comparePassword(req.body.currentPassword))) {
+      return res.status(400).json({ success: false, message: 'Current password is incorrect' });
+    }
+    user.password = req.body.newPassword;     // the pre-save hook hashes it
+    await user.save();
+    res.json({ success: true, message: 'Password changed' });
+  } catch (err) { sendError(res, err); }
 };

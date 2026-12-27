@@ -15,7 +15,9 @@ exports.protect = async (req, res, next) => {
     if (!user) {
       return res.status(401).json({ success: false, message: 'User no longer exists' });
     }
-
+    if (user.isActive === false) {
+      return res.status(401).json({ success: false, message: 'Account is deactivated' });
+    }
     req.user = user;   // later code can now use req.user
     next();
   } catch (err) {

@@ -1,9 +1,9 @@
 const router = require('express').Router();
 const rateLimit = require('express-rate-limit');
-const { register, login, me } = require('../controllers/authController');
-const { registerRules, loginRules } = require('../validators/authValidators');
 const validate = require('../middlewares/validate');
 const { protect } = require('../middlewares/auth');
+const { register, login, me, changePassword } = require('../controllers/authController');
+const { registerRules, loginRules, changePasswordRules } = require('../validators/authValidators');
 
 // max 30 tries per 15 minutes per IP on login and register (stops password guessing)
 const authLimiter = rateLimit({
@@ -20,3 +20,4 @@ router.post('/login', authLimiter, loginRules, validate, login);
 router.get('/me', protect, me);
 
 module.exports = router;
+router.put('/change-password', protect, changePasswordRules, validate, changePassword);

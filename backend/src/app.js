@@ -3,6 +3,8 @@ const helmet = require('helmet');
 const cors = require('cors');
 const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
+const path = require('path');
+const userRoutes = require('./routes/userRoutes');
 
 const sanitize = require('./middlewares/sanitize');
 const { notFound, errorHandler } = require('./middlewares/error');
@@ -16,8 +18,7 @@ const app = express();
 
 app.set('trust proxy', 1);                                   // needed behind AWS/Nginx for correct IPs
 
-app.use(helmet());                                           // security headers
-app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));   // lets the frontend show avatars
 if (process.env.NODE_ENV !== 'test') app.use(morgan('dev')); // request logging
 app.use(express.json({ limit: '10kb' }));                    // reject huge bodies
 app.use(sanitize);                                           // NoSQL injection protection
@@ -31,6 +32,8 @@ app.use(
     message: { success: false, message: 'Too many requests, please try again later' },
   })
 );
+app.use('/uploads/avatars', express.static(path.join(__dirname, '..', 'uploads', 'avatars')));   // avatars are public
+app.use('/api/v1/users', userRoutes);
 
 app.get('/', (req, res) => res.send('Job Portal API is running'));
 

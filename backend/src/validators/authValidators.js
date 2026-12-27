@@ -15,3 +15,10 @@ exports.loginRules = [
   body('email').trim().isEmail().withMessage('Enter a valid email').normalizeEmail(),
   body('password').notEmpty().withMessage('Password is required'),
 ];
+exports.changePasswordRules = [
+  body('currentPassword').notEmpty().withMessage('Current password is required'),
+  body('newPassword')
+    .isLength({ min: 8 }).withMessage('New password must be at least 8 characters')
+    .matches(/[A-Za-z]/).withMessage('New password must contain a letter')
+    .matches(/\d/).withMessage('New password must contain a number'),
+];

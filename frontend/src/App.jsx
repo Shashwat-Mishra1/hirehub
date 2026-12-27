@@ -11,6 +11,8 @@ import MyJobs from './pages/MyJobs';
 import JobForm from './pages/JobForm';
 import JobApplicants from './pages/JobApplicants';
 import NotFound from './pages/NotFound';
+import Profile from './pages/Profile';
+import AdminUsers from './pages/AdminUsers';
 
 const staff = ['recruiter', 'admin'];
 
@@ -25,6 +27,8 @@ export default function App() {
         <Route path="/register" element={<Register />} />
 
         <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+        <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+<Route path="/admin/users" element={<ProtectedRoute roles={['admin']}><AdminUsers /></ProtectedRoute>} />
         <Route path="/my-applications" element={<ProtectedRoute roles={['candidate']}><MyApplications /></ProtectedRoute>} />
 
         <Route path="/recruiter/jobs" element={<ProtectedRoute roles={staff}><MyJobs /></ProtectedRoute>} />
